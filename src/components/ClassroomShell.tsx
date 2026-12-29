@@ -16,6 +16,7 @@ import { SmartboardGraphs } from "@/components/SmartboardGraphs";
 import { TopBar } from "@/components/hud/TopBar";
 import { SubtitleBar } from "@/components/hud/SubtitleBar";
 import { SidebarHUD } from "@/components/hud/SidebarHUD";
+import { ExpandedBoardModal } from "@/components/hud/ExpandedBoardModal";
 
 // Strictly disable SSR for the Three.js WebGL Canvas so Vercel static generation never touches window/WebGL
 const ClassroomCanvas = dynamic(
@@ -23,7 +24,7 @@ const ClassroomCanvas = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-full w-full flex-col items-center justify-center bg-academic-950 text-slate-300">
+      <div className="flex h-full w-full flex-col items-center justify-center bg-slate-900 text-slate-200">
         <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-cyan-500/15 text-cyan-300 ring-1 ring-cyan-400/40">
           <Atom className="h-7 w-7 animate-spin" />
         </div>
@@ -49,6 +50,10 @@ export function ClassroomShell() {
   const hydrateProgress = useClassroomStore((s) => s.hydrateProgress);
   const selectTopic = useClassroomStore((s) => s.selectTopic);
   const setCameraPreset = useClassroomStore((s) => s.setCameraPreset);
+  const enterFocusBoard = useClassroomStore((s) => s.enterFocusBoard);
+  const exitFocusBoard = useClassroomStore((s) => s.exitFocusBoard);
+  const toggleFocusBoard = useClassroomStore((s) => s.toggleFocusBoard);
+  const setBoardModalOpen = useClassroomStore((s) => s.setBoardModalOpen);
   const setHandRaised = useClassroomStore((s) => s.setHandRaised);
 
   const {
@@ -104,7 +109,7 @@ export function ClassroomShell() {
     setCameraPreset("professor");
   }, [setCameraPreset, setHandRaised, stopSpeaking]);
 
-  // Global keyboard shortcuts: 1-5 camera presets, Space = Raise Hand
+  // Global keyboard shortcuts: 1-5 camera presets, F = Focus Board, Esc = Back/Close, Space = Raise Hand
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -117,25 +122,42 @@ export function ClassroomShell() {
         return;
       }
       if (e.key === "1") setCameraPreset("student");
-      else if (e.key === "2") setCameraPreset("smartboard");
+      else if (e.key === "2") enterFocusBoard();
       else if (e.key === "3") setCameraPreset("professor");
       else if (e.key === "4") setCameraPreset("demo");
       else if (e.key === "5") setCameraPreset("orbit");
-      else if (e.code === "Space") {
+      else if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        toggleFocusBoard();
+      } else if (e.key === "Escape") {
+        const state = useClassroomStore.getState();
+        if (state.boardModalOpen) {
+          setBoardModalOpen(false);
+        } else if (state.boardFocused) {
+          exitFocusBoard();
+        }
+      } else if (e.code === "Space") {
         e.preventDefault();
         handleRaiseHand();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleRaiseHand, setCameraPreset]);
+  }, [
+    enterFocusBoard,
+    exitFocusBoard,
+    handleRaiseHand,
+    setBoardModalOpen,
+    setCameraPreset,
+    toggleFocusBoard,
+  ]);
 
   const activeTopic = getTopicById(activeTopicId);
   const activeSlide =
     activeTopic.slides[activeSlideIndex] ?? activeTopic.slides[0];
 
   return (
-    <main className="relative h-screen w-screen overflow-hidden bg-academic-950">
+    <main className="relative h-screen w-screen overflow-hidden bg-slate-900">
       {/* 3D Virtual Classroom Viewport or Low-Power 2D Fallback */}
       <div className="no-print absolute inset-0 z-0">
         {webglAvailable ? (
@@ -166,7 +188,7 @@ export function ClassroomShell() {
         )}
       </div>
 
-      {/* Top Navigation & Camera Controls */}
+      {/* Top Navigation, Camera Presets & Focus Board Controls */}
       <TopBar />
 
       {/* Collapsible 6-Tab Study HUD */}
@@ -189,6 +211,13 @@ export function ClassroomShell() {
         onTogglePause={togglePause}
         onStop={stopSpeaking}
         onRaiseHand={handleRaiseHand}
+      />
+
+      {/* Full-Screen 2D Smartboard Modal for Effortless Reading */}
+      <ExpandedBoardModal
+        onPlayCurrentSlide={playCurrentSlide}
+        onTogglePause={togglePause}
+        onStop={stopSpeaking}
       />
     </main>
   );

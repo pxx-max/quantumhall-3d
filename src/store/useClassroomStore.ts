@@ -91,6 +91,9 @@ export interface ClassroomState {
   activeGraph: GraphType;
   activeTab: HudTab;
   sidebarOpen: boolean;
+  boardFocused: boolean;
+  boardModalOpen: boolean;
+  previousSidebarOpen: boolean;
 
   // 3D Camera & Professor
   cameraPreset: CameraPreset;
@@ -123,6 +126,10 @@ export interface ClassroomState {
   setActiveTab: (tab: HudTab) => void;
   setSidebarOpen: (open: boolean) => void;
   setCameraPreset: (preset: CameraPreset) => void;
+  enterFocusBoard: () => void;
+  exitFocusBoard: () => void;
+  toggleFocusBoard: () => void;
+  setBoardModalOpen: (open: boolean) => void;
   setProfessorGesture: (gesture: ProfessorGesture) => void;
   setSpeechState: (patch: {
     isSpeaking?: boolean;
@@ -170,6 +177,9 @@ export const useClassroomStore = create<ClassroomState>((set, get) => ({
   activeGraph: firstSlide.graphType,
   activeTab: "lecture",
   sidebarOpen: true,
+  boardFocused: false,
+  boardModalOpen: false,
+  previousSidebarOpen: true,
 
   cameraPreset: "student",
   professorGesture: "IDLE",
@@ -256,7 +266,38 @@ export const useClassroomStore = create<ClassroomState>((set, get) => ({
 
   setSidebarOpen: (open) => set({ sidebarOpen: open }),
 
-  setCameraPreset: (preset) => set({ cameraPreset: preset }),
+  setCameraPreset: (preset) =>
+    set((state) => ({
+      cameraPreset: preset,
+      boardFocused: preset === "smartboard" ? state.boardFocused : false,
+    })),
+
+  enterFocusBoard: () =>
+    set((state) => ({
+      boardFocused: true,
+      previousSidebarOpen: state.boardFocused
+        ? state.previousSidebarOpen
+        : state.sidebarOpen,
+      sidebarOpen: false,
+      cameraPreset: "smartboard",
+    })),
+
+  exitFocusBoard: () =>
+    set((state) => ({
+      boardFocused: false,
+      sidebarOpen: state.previousSidebarOpen,
+      cameraPreset: "student",
+    })),
+
+  toggleFocusBoard: () => {
+    if (get().boardFocused) {
+      get().exitFocusBoard();
+    } else {
+      get().enterFocusBoard();
+    }
+  },
+
+  setBoardModalOpen: (open) => set({ boardModalOpen: open }),
 
   setProfessorGesture: (gesture) => set({ professorGesture: gesture }),
 

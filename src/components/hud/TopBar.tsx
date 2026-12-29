@@ -2,10 +2,13 @@
 
 import React from "react";
 import {
+  ArrowLeft,
   Atom,
   Camera,
   Captions,
   Flame,
+  Maximize2,
+  Monitor,
   PanelRightClose,
   PanelRightOpen,
   Sparkles,
@@ -17,7 +20,6 @@ import type { CameraPreset } from "@/types/classroom";
 
 const CAMERA_PRESETS: { id: CameraPreset; label: string; keyHint: string }[] = [
   { id: "student", label: "Student", keyHint: "1" },
-  { id: "smartboard", label: "Board", keyHint: "2" },
   { id: "professor", label: "Prof", keyHint: "3" },
   { id: "demo", label: "3D Demo", keyHint: "4" },
   { id: "orbit", label: "Orbit", keyHint: "5" },
@@ -26,6 +28,9 @@ const CAMERA_PRESETS: { id: CameraPreset; label: string; keyHint: string }[] = [
 export function TopBar() {
   const cameraPreset = useClassroomStore((s) => s.cameraPreset);
   const setCameraPreset = useClassroomStore((s) => s.setCameraPreset);
+  const boardFocused = useClassroomStore((s) => s.boardFocused);
+  const toggleFocusBoard = useClassroomStore((s) => s.toggleFocusBoard);
+  const setBoardModalOpen = useClassroomStore((s) => s.setBoardModalOpen);
   const isMuted = useClassroomStore((s) => s.isMuted);
   const toggleMute = useClassroomStore((s) => s.toggleMute);
   const showSubtitles = useClassroomStore((s) => s.showSubtitles);
@@ -50,41 +55,89 @@ export function TopBar() {
               UE26PH151A/B
             </span>
           </div>
-          <p className="hidden text-[10px] text-slate-400 md:block">
+          <p className="hidden text-[10px] text-slate-400 xl:block">
             PES University • Engineering Physics • Unit III &amp; IV
           </p>
         </div>
       </div>
 
-      {/* Camera Presets */}
-      <div className="glass-pill pointer-events-auto hidden items-center gap-1 rounded-full p-1 lg:flex">
-        <Camera className="ml-2 mr-1 h-3.5 w-3.5 text-slate-400" />
-        {CAMERA_PRESETS.map((preset) => {
-          const active = cameraPreset === preset.id;
-          return (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => setCameraPreset(preset.id)}
-              title={`Switch camera to ${preset.label} (Key ${preset.keyHint})`}
-              className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition ${
-                active
-                  ? "bg-cyan-500/25 text-cyan-200 ring-1 ring-cyan-400/50"
-                  : "text-slate-300 hover:bg-slate-800/70 hover:text-white"
-              }`}
-            >
-              <span>{preset.label}</span>
-              <span className="text-[10px] text-slate-400">
-                {preset.keyHint}
+      {/* Camera Presets + Dedicated Focus Board & 2D Expand Buttons */}
+      <div className="glass-pill pointer-events-auto flex items-center gap-1 rounded-full p-1">
+        <Camera className="ml-2 mr-1 hidden h-3.5 w-3.5 text-slate-400 lg:block" />
+
+        {/* Dedicated Prominent One-Click Focus Board / Back to Class Toggle */}
+        <button
+          type="button"
+          onClick={toggleFocusBoard}
+          title={
+            boardFocused
+              ? "Return to Classroom View (F or Esc)"
+              : "Focus Smartboard Edge-to-Edge (F)"
+          }
+          className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
+            boardFocused
+              ? "bg-amber-400 text-slate-950 shadow-md shadow-amber-500/30 hover:bg-amber-300"
+              : "bg-cyan-500/25 text-cyan-100 ring-1 ring-cyan-400/60 hover:bg-cyan-500/35"
+          }`}
+        >
+          {boardFocused ? (
+            <>
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span>Back to Class</span>
+            </>
+          ) : (
+            <>
+              <Monitor className="h-3.5 w-3.5" />
+              <span>Focus Board</span>
+              <span className="hidden rounded bg-slate-950/60 px-1 text-[10px] text-cyan-200 sm:inline">
+                F
               </span>
-            </button>
-          );
-        })}
+            </>
+          )}
+        </button>
+
+        {/* Expand 2D Modal Button */}
+        <button
+          type="button"
+          onClick={() => setBoardModalOpen(true)}
+          title="Open Full-Screen 2D Smartboard Modal"
+          className="flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-amber-200 transition hover:bg-amber-500/20"
+        >
+          <Maximize2 className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">2D View</span>
+        </button>
+
+        <div className="hidden h-4 w-px bg-slate-700/80 lg:block" />
+
+        {/* Classroom Camera Presets */}
+        <div className="hidden items-center gap-1 lg:flex">
+          {CAMERA_PRESETS.map((preset) => {
+            const active = !boardFocused && cameraPreset === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setCameraPreset(preset.id)}
+                title={`Switch camera to ${preset.label} (Key ${preset.keyHint})`}
+                className={`flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition ${
+                  active
+                    ? "bg-cyan-500/25 text-cyan-200 ring-1 ring-cyan-400/50"
+                    : "text-slate-300 hover:bg-slate-800/70 hover:text-white"
+                }`}
+              >
+                <span>{preset.label}</span>
+                <span className="text-[10px] text-slate-400">
+                  {preset.keyHint}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Right Quick Controls */}
       <div className="glass-panel pointer-events-auto flex items-center gap-1.5 rounded-2xl px-2 py-1.5">
-        <div className="hidden items-center gap-2 border-r border-slate-700/70 pr-2.5 text-xs sm:flex">
+        <div className="hidden items-center gap-2 border-r border-slate-700/70 pr-2.5 text-xs md:flex">
           <span className="flex items-center gap-1 font-semibold text-amber-300">
             <Flame className="h-3.5 w-3.5" />
             {progress.streakDays}d

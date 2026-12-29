@@ -1,11 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useMemo } from "react";
 import { Html } from "@react-three/drei";
+import { Maximize2 } from "lucide-react";
 import { useClassroomStore } from "@/store/useClassroomStore";
 import { getTopicById } from "@/data/curriculum";
 import { MathBlock } from "@/components/MathText";
 import { SmartboardGraphs } from "@/components/SmartboardGraphs";
+import { createBrushedMetalTextures } from "./proceduralTextures";
 
 export function Smartboard3D() {
   const activeTopicId = useClassroomStore((s) => s.activeTopicId);
@@ -14,53 +16,86 @@ export function Smartboard3D() {
   const activeBulletIndex = useClassroomStore((s) => s.activeBulletIndex);
   const isSpeaking = useClassroomStore((s) => s.isSpeaking);
   const labParams = useClassroomStore((s) => s.labParams);
+  const setBoardModalOpen = useClassroomStore((s) => s.setBoardModalOpen);
 
   const topic = getTopicById(activeTopicId);
   const slide = topic.slides[activeSlideIndex] ?? topic.slides[0];
 
+  const metalTextures = useMemo(() => createBrushedMetalTextures(), []);
+
+  useEffect(() => {
+    return () => {
+      metalTextures?.map.dispose();
+      metalTextures?.bumpMap.dispose();
+      metalTextures?.roughnessMap.dispose();
+    };
+  }, [metalTextures]);
+
   return (
-    <group position={[0.2, 2.52, -4.18]}>
-      {/* Outer Brushed Metallic Bezel */}
+    /* Mounted firmly flush against the front wall (z = -4.24), strictly behind the professor (-2.05), podium (-1.36), and hologram pedestal (-1.35) */
+    <group position={[0.22, 2.62, -4.24]}>
+      {/* Outer Brushed Aluminum Frame Bezel */}
       <mesh castShadow receiveShadow>
-        <boxGeometry args={[6.5, 3.35, 0.12]} />
-        <meshStandardMaterial color="#1e293b" metalness={0.55} roughness={0.35} />
-      </mesh>
-      {/* Chalkboard Dark Slate Screen Surface */}
-      <mesh position={[0, 0, 0.065]}>
-        <planeGeometry args={[6.28, 3.12]} />
+        <boxGeometry args={[6.68, 3.48, 0.12]} />
         <meshStandardMaterial
-          color="#0a1220"
-          roughness={0.55}
-          metalness={0.12}
-          emissive="#071224"
-          emissiveIntensity={0.45}
+          color="#cbd5e1"
+          map={metalTextures?.map ?? null}
+          bumpMap={metalTextures?.bumpMap ?? null}
+          bumpScale={0.005}
+          roughnessMap={metalTextures?.roughnessMap ?? null}
+          metalness={0.82}
+          roughness={0.28}
         />
       </mesh>
-      {/* Subtle Top Cyan Glow Strip */}
-      <mesh position={[0, 1.69, 0.06]}>
-        <boxGeometry args={[6.4, 0.035, 0.04]} />
+      {/* Inner Dark Slate Recessed Trim */}
+      <mesh position={[0, 0, 0.055]}>
+        <boxGeometry args={[6.46, 3.26, 0.025]} />
+        <meshStandardMaterial color="#1e293b" metalness={0.45} roughness={0.4} />
+      </mesh>
+      {/* Backing Screen Plane */}
+      <mesh position={[0, 0, 0.072]}>
+        <planeGeometry args={[6.28, 3.12]} />
+        <meshStandardMaterial color="#08101e" roughness={0.6} metalness={0.1} />
+      </mesh>
+      {/* Subtle Top Cyan Architectural Trim */}
+      <mesh position={[0, 1.755, 0.055]}>
+        <boxGeometry args={[6.52, 0.03, 0.04]} />
         <meshStandardMaterial
           color="#38bdf8"
           emissive="#38bdf8"
-          emissiveIntensity={1.25}
+          emissiveIntensity={0.95}
         />
       </mesh>
-      {/* Chalk / Stylus Tray */}
-      <mesh position={[0, -1.72, 0.12]} castShadow>
-        <boxGeometry args={[5.8, 0.07, 0.16]} />
-        <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.4} />
+      {/* Brushed Aluminum Stylus & Marker Tray */}
+      <mesh position={[0, -1.78, 0.14]} castShadow receiveShadow>
+        <boxGeometry args={[5.9, 0.065, 0.18]} />
+        <meshStandardMaterial
+          color="#cbd5e1"
+          map={metalTextures?.map ?? null}
+          metalness={0.78}
+          roughness={0.3}
+        />
+      </mesh>
+      {/* Stylus / Dry-Erase Marker Props */}
+      <mesh position={[-1.2, -1.73, 0.16]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.012, 0.012, 0.22, 10]} />
+        <meshStandardMaterial color="#38bdf8" roughness={0.3} />
+      </mesh>
+      <mesh position={[-0.85, -1.73, 0.16]} rotation={[0, 0, Math.PI / 2]}>
+        <cylinderGeometry args={[0.012, 0.012, 0.22, 10]} />
+        <meshStandardMaterial color="#f59e0b" roughness={0.3} />
       </mesh>
 
-      {/* Crisp Interactive Smartboard Display */}
+      {/* Crisp Interactive Smartboard Display with occlude="blending" so Professor, Podium & Hologram ALWAYS render cleanly in front in true 3D Z-depth */}
       <Html
         transform
-        position={[0, 0, 0.08]}
+        occlude="blending"
+        position={[0, 0, 0.088]}
         distanceFactor={2.62}
-        occlude={false}
-        zIndexRange={[10, 0]}
+        zIndexRange={[20, 0]}
       >
         <div
-          className="select-none rounded-xl border border-cyan-400/30 bg-[#08101e]/95 p-4 text-slate-100 shadow-2xl"
+          className="select-none rounded-xl border border-cyan-400/35 bg-[#08101e] p-4 text-slate-100 shadow-2xl"
           style={{ width: "920px", height: "458px" }}
         >
           {/* Smartboard Header */}
@@ -77,15 +112,30 @@ export function Smartboard3D() {
                 {slide.title}
               </h2>
             </div>
-            <div className="flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-200">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  isSpeaking
-                    ? "animate-pulse bg-emerald-400"
-                    : "bg-amber-400"
-                }`}
-              />
-              Slide {activeSlideIndex + 1} / {topic.slides.length}
+
+            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 rounded-full border border-cyan-500/30 bg-cyan-500/10 px-3 py-1 text-xs font-medium text-cyan-200">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    isSpeaking
+                      ? "animate-pulse bg-emerald-400"
+                      : "bg-amber-400"
+                  }`}
+                />
+                Slide {activeSlideIndex + 1} / {topic.slides.length}
+              </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setBoardModalOpen(true);
+                }}
+                title="Expand 2D Full-Screen View"
+                className="flex items-center gap-1 rounded-full border border-amber-400/45 bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-500/30"
+              >
+                <Maximize2 className="h-3.5 w-3.5" />
+                <span>2D View</span>
+              </button>
             </div>
           </div>
 
@@ -115,7 +165,7 @@ export function Smartboard3D() {
               </ul>
 
               {/* Key LaTeX Formula Strip */}
-              <div className="mt-2 rounded-lg border border-cyan-500/30 bg-slate-950/85 px-3 py-2">
+              <div className="mt-2 rounded-lg border border-cyan-500/30 bg-slate-950/90 px-3 py-2">
                 <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-cyan-400">
                   Key Equations &amp; Derivations
                 </div>
@@ -130,7 +180,7 @@ export function Smartboard3D() {
             </div>
 
             {/* Right: Live Parameter-Reactive Physics Graph */}
-            <div className="col-span-5 flex flex-col justify-between rounded-xl border border-slate-700/60 bg-slate-900/55 p-2.5">
+            <div className="col-span-5 flex flex-col justify-between rounded-xl border border-slate-700/60 bg-slate-900/60 p-2.5">
               <div>
                 <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-amber-300">
                   <span>Live Smartboard Graph</span>

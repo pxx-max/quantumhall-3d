@@ -25,28 +25,27 @@ export function Professor3D() {
 
     const lerpFactor = Math.min(1, delta * 6.5);
 
-    // Breathing & subtle body motion
-    const breathe = Math.sin(t * 2.1) * 0.014;
+    const breathe = Math.sin(t * 2.1) * 0.013;
     if (torsoRef.current) {
-      torsoRef.current.position.y = 1.02 + breathe;
+      torsoRef.current.position.y = 1.03 + breathe;
 
-      let targetTorsoY = 0.22; // gently angled toward class center
+      let targetTorsoY = 0.28;
       let targetTorsoX = 0;
 
       if (professorGesture === "POINTING_BOARD") {
-        targetTorsoY = 0.58;
+        targetTorsoY = 0.62;
         targetTorsoX = -0.04;
       } else if (professorGesture === "SHOWING_DEMO") {
-        targetTorsoY = 0.45;
+        targetTorsoY = 0.52;
         targetTorsoX = 0.05;
       } else if (professorGesture === "EXPLAINING") {
-        targetTorsoY = 0.24 + Math.sin(t * 1.1) * 0.08;
+        targetTorsoY = 0.28 + Math.sin(t * 1.1) * 0.08;
         targetTorsoX = 0.05;
       } else if (professorGesture === "THINKING_DOUBT") {
-        targetTorsoY = 0.14;
+        targetTorsoY = 0.18;
         targetTorsoX = 0.04;
       } else if (professorGesture === "QUIZ_ENCOURAGING") {
-        targetTorsoY = 0.22;
+        targetTorsoY = 0.26;
         targetTorsoX = 0.04 + Math.sin(t * 5) * 0.03;
       }
 
@@ -62,17 +61,16 @@ export function Professor3D() {
       );
     }
 
-    // Head animation (nodding, looking at board/demo, thinking tilt, quiz shake)
     if (headRef.current) {
       let hx = Math.sin(t * 1.5) * 0.03;
       let hy = Math.sin(t * 0.7) * 0.06;
       let hz = 0;
 
       if (professorGesture === "POINTING_BOARD") {
-        hy = 0.35;
-        hx = -0.08;
+        hy = 0.36;
+        hx = -0.07;
       } else if (professorGesture === "SHOWING_DEMO") {
-        hy = 0.42;
+        hy = 0.44;
         hx = 0.04;
       } else if (professorGesture === "EXPLAINING") {
         hx = Math.sin(t * 3.4) * 0.06;
@@ -105,7 +103,6 @@ export function Professor3D() {
       );
     }
 
-    // Natural eye blinking
     const blinkCycle = t % 4.3;
     const blinkScale = blinkCycle > 4.16 ? 0.12 : 1;
     if (leftEyeRef.current && rightEyeRef.current) {
@@ -113,7 +110,6 @@ export function Professor3D() {
       rightEyeRef.current.scale.y = blinkScale;
     }
 
-    // Jaw / mouth speech synchronization
     if (jawRef.current) {
       const talkAmt = isSpeaking
         ? Math.max(0.15, speechEnergy) * (0.55 + 0.45 * Math.abs(Math.sin(t * 17)))
@@ -125,7 +121,6 @@ export function Professor3D() {
       );
     }
 
-    // Right arm & elbow state machine
     if (rightShoulderRef.current && rightElbowRef.current) {
       let rsx = -0.1;
       let rsy = 0;
@@ -182,7 +177,6 @@ export function Professor3D() {
       );
     }
 
-    // Left arm & elbow state machine
     if (leftShoulderRef.current && leftElbowRef.current) {
       let lsx = -0.14;
       let lsz = 0.12;
@@ -228,176 +222,224 @@ export function Professor3D() {
     }
   });
 
-  const skinColor = "#d99b72";
-  const blazerColor = "#1e304c";
-  const trouserColor = "#172030";
-  const shirtColor = "#e2e8f0";
-  const tieColor = "#d97706";
+  const skinColor = "#e2a77e";
+  const blazerColor = "#243b5e";
+  const lapelColor = "#1a2d4a";
+  const trouserColor = "#1e293b";
+  const shirtColor = "#f8fafc";
+  const tieColor = "#e07a14";
 
   return (
-    <group ref={rootRef} position={[-2.05, 0.36, -2.52]}>
+    /* Positioned forward of Smartboard (z = -2.05 vs board z = -4.22) and left-of-center so professor never covers main text/equations */
+    <group ref={rootRef} position={[-2.65, 0.36, -2.05]}>
       {/* Legs */}
-      <mesh position={[-0.12, 0.44, 0]} castShadow>
-        <cylinderGeometry args={[0.075, 0.062, 0.88, 12]} />
-        <meshStandardMaterial color={trouserColor} roughness={0.75} />
+      <mesh position={[-0.12, 0.45, 0]} castShadow>
+        <cylinderGeometry args={[0.076, 0.062, 0.9, 14]} />
+        <meshStandardMaterial color={trouserColor} roughness={0.72} />
       </mesh>
-      <mesh position={[0.12, 0.44, 0]} castShadow>
-        <cylinderGeometry args={[0.075, 0.062, 0.88, 12]} />
-        <meshStandardMaterial color={trouserColor} roughness={0.75} />
+      <mesh position={[0.12, 0.45, 0]} castShadow>
+        <cylinderGeometry args={[0.076, 0.062, 0.9, 14]} />
+        <meshStandardMaterial color={trouserColor} roughness={0.72} />
       </mesh>
-      {/* Shoes */}
+      {/* Dress Shoes */}
       <mesh position={[-0.12, 0.04, 0.05]} castShadow>
-        <boxGeometry args={[0.11, 0.08, 0.22]} />
-        <meshStandardMaterial color="#111827" roughness={0.4} />
+        <boxGeometry args={[0.11, 0.08, 0.23]} />
+        <meshStandardMaterial color="#18181b" roughness={0.35} metalness={0.2} />
       </mesh>
       <mesh position={[0.12, 0.04, 0.05]} castShadow>
-        <boxGeometry args={[0.11, 0.08, 0.22]} />
-        <meshStandardMaterial color="#111827" roughness={0.4} />
+        <boxGeometry args={[0.11, 0.08, 0.23]} />
+        <meshStandardMaterial color="#18181b" roughness={0.35} metalness={0.2} />
       </mesh>
 
-      {/* Upper Body / Torso Group */}
-      <group ref={torsoRef} position={[0, 1.02, 0]}>
-        {/* Blazer Jacket Torso */}
-        <mesh position={[0, 0.18, 0]} castShadow>
-          <boxGeometry args={[0.46, 0.58, 0.24]} />
-          <meshStandardMaterial color={blazerColor} roughness={0.68} />
+      {/* Upper Body / Torso */}
+      <group ref={torsoRef} position={[0, 1.03, 0]}>
+        {/* Tailored Academic Blazer */}
+        <mesh position={[0, 0.19, 0]} castShadow receiveShadow>
+          <boxGeometry args={[0.48, 0.6, 0.25]} />
+          <meshStandardMaterial color={blazerColor} roughness={0.62} />
         </mesh>
-        {/* Crisp Shirt V-panel */}
-        <mesh position={[0, 0.3, 0.122]}>
-          <boxGeometry args={[0.14, 0.32, 0.015]} />
-          <meshStandardMaterial color={shirtColor} roughness={0.5} />
+        {/* Shoulder Caps for Cleaner Silhouette */}
+        <mesh position={[-0.24, 0.44, 0]} castShadow>
+          <sphereGeometry args={[0.085, 14, 14]} />
+          <meshStandardMaterial color={blazerColor} roughness={0.62} />
         </mesh>
-        {/* Amber-Gold Tie */}
-        <mesh position={[0, 0.24, 0.132]}>
-          <boxGeometry args={[0.05, 0.3, 0.012]} />
-          <meshStandardMaterial color={tieColor} roughness={0.45} />
+        <mesh position={[0.24, 0.44, 0]} castShadow>
+          <sphereGeometry args={[0.085, 14, 14]} />
+          <meshStandardMaterial color={blazerColor} roughness={0.62} />
         </mesh>
-        {/* Blazer Lapels */}
-        <mesh position={[-0.095, 0.31, 0.124]} rotation={[0, 0, -0.18]}>
-          <boxGeometry args={[0.06, 0.3, 0.016]} />
-          <meshStandardMaterial color="#15233a" roughness={0.6} />
+
+        {/* Crisp White Dress Shirt & Collar */}
+        <mesh position={[0, 0.31, 0.126]}>
+          <boxGeometry args={[0.15, 0.33, 0.015]} />
+          <meshStandardMaterial color={shirtColor} roughness={0.45} />
         </mesh>
-        <mesh position={[0.095, 0.31, 0.124]} rotation={[0, 0, 0.18]}>
-          <boxGeometry args={[0.06, 0.3, 0.016]} />
-          <meshStandardMaterial color="#15233a" roughness={0.6} />
+        {/* Amber-Gold Silk Tie & Knot */}
+        <mesh position={[0, 0.42, 0.138]}>
+          <boxGeometry args={[0.048, 0.042, 0.016]} />
+          <meshStandardMaterial color={tieColor} roughness={0.38} />
+        </mesh>
+        <mesh position={[0, 0.24, 0.136]}>
+          <boxGeometry args={[0.052, 0.3, 0.012]} />
+          <meshStandardMaterial color={tieColor} roughness={0.42} />
+        </mesh>
+        {/* Blazer Lapels & Buttons */}
+        <mesh position={[-0.1, 0.32, 0.129]} rotation={[0, 0, -0.18]}>
+          <boxGeometry args={[0.065, 0.31, 0.016]} />
+          <meshStandardMaterial color={lapelColor} roughness={0.58} />
+        </mesh>
+        <mesh position={[0.1, 0.32, 0.129]} rotation={[0, 0, 0.18]}>
+          <boxGeometry args={[0.065, 0.31, 0.016]} />
+          <meshStandardMaterial color={lapelColor} roughness={0.58} />
+        </mesh>
+        <mesh position={[0.04, 0.06, 0.13]}>
+          <cylinderGeometry args={[0.012, 0.012, 0.01, 10]} />
+          <meshStandardMaterial color="#0f172a" roughness={0.3} />
+        </mesh>
+        {/* Pocket Square Accent */}
+        <mesh position={[0.145, 0.34, 0.129]}>
+          <boxGeometry args={[0.055, 0.018, 0.012]} />
+          <meshStandardMaterial color="#fde68a" roughness={0.5} />
         </mesh>
 
         {/* Neck */}
-        <mesh position={[0, 0.52, 0]} castShadow>
-          <cylinderGeometry args={[0.06, 0.068, 0.12, 12]} />
-          <meshStandardMaterial color={skinColor} roughness={0.6} />
+        <mesh position={[0, 0.53, 0]} castShadow>
+          <cylinderGeometry args={[0.062, 0.07, 0.13, 14]} />
+          <meshStandardMaterial color={skinColor} roughness={0.55} />
         </mesh>
 
         {/* Head Assembly */}
-        <group ref={headRef} position={[0, 0.72, 0]}>
-          {/* Skull */}
+        <group ref={headRef} position={[0, 0.74, 0]}>
+          {/* Sculpted Head */}
           <mesh castShadow>
-            <sphereGeometry args={[0.165, 20, 20]} />
+            <sphereGeometry args={[0.168, 24, 24]} />
+            <meshStandardMaterial color={skinColor} roughness={0.52} />
+          </mesh>
+          {/* Ears */}
+          <mesh position={[-0.164, 0, 0]}>
+            <sphereGeometry args={[0.028, 10, 10]} />
             <meshStandardMaterial color={skinColor} roughness={0.55} />
           </mesh>
-          {/* Hair Cap (distinguished academic salt-and-pepper charcoal) */}
-          <mesh position={[0, 0.055, -0.025]} castShadow>
-            <sphereGeometry args={[0.172, 18, 16, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
-            <meshStandardMaterial color="#2c3444" roughness={0.8} />
+          <mesh position={[0.164, 0, 0]}>
+            <sphereGeometry args={[0.028, 10, 10]} />
+            <meshStandardMaterial color={skinColor} roughness={0.55} />
           </mesh>
-          {/* Side hair temples */}
-          <mesh position={[-0.148, 0.02, -0.02]}>
-            <boxGeometry args={[0.04, 0.09, 0.12]} />
-            <meshStandardMaterial color="#475569" roughness={0.8} />
+          {/* Hair Cap */}
+          <mesh position={[0, 0.058, -0.022]} castShadow>
+            <sphereGeometry args={[0.176, 20, 18, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
+            <meshStandardMaterial color="#334155" roughness={0.78} />
           </mesh>
-          <mesh position={[0.148, 0.02, -0.02]}>
+          <mesh position={[-0.15, 0.022, -0.02]}>
             <boxGeometry args={[0.04, 0.09, 0.12]} />
-            <meshStandardMaterial color="#475569" roughness={0.8} />
+            <meshStandardMaterial color="#64748b" roughness={0.78} />
+          </mesh>
+          <mesh position={[0.15, 0.022, -0.02]}>
+            <boxGeometry args={[0.04, 0.09, 0.12]} />
+            <meshStandardMaterial color="#64748b" roughness={0.78} />
           </mesh>
 
           {/* Eyes */}
-          <mesh ref={leftEyeRef} position={[-0.055, 0.02, 0.148]}>
-            <sphereGeometry args={[0.018, 10, 10]} />
-            <meshStandardMaterial color="#0f172a" roughness={0.2} />
+          <mesh ref={leftEyeRef} position={[-0.056, 0.02, 0.15]}>
+            <sphereGeometry args={[0.018, 12, 12]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.18} />
           </mesh>
-          <mesh ref={rightEyeRef} position={[0.055, 0.02, 0.148]}>
-            <sphereGeometry args={[0.018, 10, 10]} />
-            <meshStandardMaterial color="#0f172a" roughness={0.2} />
+          <mesh ref={rightEyeRef} position={[0.056, 0.02, 0.15]}>
+            <sphereGeometry args={[0.018, 12, 12]} />
+            <meshStandardMaterial color="#0f172a" roughness={0.18} />
           </mesh>
 
           {/* Eyebrows */}
-          <mesh position={[-0.055, 0.055, 0.15]}>
-            <boxGeometry args={[0.045, 0.012, 0.012]} />
+          <mesh position={[-0.056, 0.056, 0.152]}>
+            <boxGeometry args={[0.046, 0.012, 0.012]} />
             <meshStandardMaterial color="#334155" />
           </mesh>
-          <mesh position={[0.055, 0.055, 0.15]}>
-            <boxGeometry args={[0.045, 0.012, 0.012]} />
+          <mesh position={[0.056, 0.056, 0.152]}>
+            <boxGeometry args={[0.046, 0.012, 0.012]} />
             <meshStandardMaterial color="#334155" />
           </mesh>
 
           {/* Nose */}
-          <mesh position={[0, -0.01, 0.165]}>
-            <coneGeometry args={[0.018, 0.045, 8]} />
-            <meshStandardMaterial color="#cf8e63" roughness={0.6} />
+          <mesh position={[0, -0.01, 0.168]}>
+            <coneGeometry args={[0.018, 0.046, 10]} />
+            <meshStandardMaterial color="#d4956b" roughness={0.55} />
           </mesh>
 
           {/* Animated Mouth / Jaw */}
-          <mesh ref={jawRef} position={[0, -0.068, 0.146]}>
-            <boxGeometry args={[0.06, 0.014, 0.02]} />
-            <meshStandardMaterial color="#7f3d36" roughness={0.5} />
+          <mesh ref={jawRef} position={[0, -0.068, 0.148]}>
+            <boxGeometry args={[0.062, 0.015, 0.02]} />
+            <meshStandardMaterial color="#8c433b" roughness={0.48} />
           </mesh>
 
-          {/* Glasses Frames */}
-          <group position={[0, 0.02, 0.162]}>
-            <mesh position={[-0.056, 0, 0]}>
-              <torusGeometry args={[0.036, 0.005, 8, 20]} />
-              <meshStandardMaterial color="#0f172a" metalness={0.6} roughness={0.3} />
+          {/* Glasses Frames + Subtle Specular Lenses */}
+          <group position={[0, 0.02, 0.164]}>
+            <mesh position={[-0.057, 0, 0]}>
+              <torusGeometry args={[0.037, 0.0052, 10, 24]} />
+              <meshStandardMaterial color="#0f172a" metalness={0.75} roughness={0.25} />
             </mesh>
-            <mesh position={[0.056, 0, 0]}>
-              <torusGeometry args={[0.036, 0.005, 8, 20]} />
-              <meshStandardMaterial color="#0f172a" metalness={0.6} roughness={0.3} />
+            <mesh position={[0.057, 0, 0]}>
+              <torusGeometry args={[0.037, 0.0052, 10, 24]} />
+              <meshStandardMaterial color="#0f172a" metalness={0.75} roughness={0.25} />
+            </mesh>
+            <mesh position={[-0.057, 0, -0.002]}>
+              <circleGeometry args={[0.034, 18]} />
+              <meshStandardMaterial
+                color="#e0f2fe"
+                transparent
+                opacity={0.18}
+                metalness={0.2}
+                roughness={0.1}
+              />
+            </mesh>
+            <mesh position={[0.057, 0, -0.002]}>
+              <circleGeometry args={[0.034, 18]} />
+              <meshStandardMaterial
+                color="#e0f2fe"
+                transparent
+                opacity={0.18}
+                metalness={0.2}
+                roughness={0.1}
+              />
             </mesh>
             <mesh position={[0, 0.003, 0]}>
               <boxGeometry args={[0.042, 0.006, 0.006]} />
-              <meshStandardMaterial color="#0f172a" metalness={0.6} />
+              <meshStandardMaterial color="#0f172a" metalness={0.75} />
             </mesh>
           </group>
         </group>
 
         {/* Right Arm (Articulated Shoulder -> Upper Arm -> Elbow -> Forearm -> Hand + Fingers) */}
-        <group ref={rightShoulderRef} position={[0.27, 0.42, 0]}>
+        <group ref={rightShoulderRef} position={[0.28, 0.43, 0]}>
           <mesh position={[0, -0.15, 0]} castShadow>
-            <cylinderGeometry args={[0.058, 0.05, 0.3, 12]} />
-            <meshStandardMaterial color={blazerColor} roughness={0.68} />
+            <cylinderGeometry args={[0.058, 0.05, 0.3, 14]} />
+            <meshStandardMaterial color={blazerColor} roughness={0.62} />
           </mesh>
           <group ref={rightElbowRef} position={[0, -0.3, 0]}>
             <mesh position={[0, -0.13, 0]} castShadow>
-              <cylinderGeometry args={[0.048, 0.042, 0.26, 12]} />
-              <meshStandardMaterial color={blazerColor} roughness={0.68} />
+              <cylinderGeometry args={[0.048, 0.042, 0.26, 14]} />
+              <meshStandardMaterial color={blazerColor} roughness={0.62} />
             </mesh>
-            {/* White Cuff */}
             <mesh position={[0, -0.265, 0]}>
-              <cylinderGeometry args={[0.043, 0.043, 0.03, 10]} />
+              <cylinderGeometry args={[0.043, 0.043, 0.032, 12]} />
               <meshStandardMaterial color={shirtColor} />
             </mesh>
-            {/* Articulated Right Hand + Fingers */}
             <group position={[0, -0.32, 0]}>
               <mesh castShadow>
                 <boxGeometry args={[0.075, 0.09, 0.032]} />
-                <meshStandardMaterial color={skinColor} roughness={0.55} />
+                <meshStandardMaterial color={skinColor} roughness={0.52} />
               </mesh>
-              {/* Index Finger (extended for pointing!) */}
               <mesh position={[0.02, -0.075, 0]}>
-                <cylinderGeometry args={[0.009, 0.008, 0.07, 8]} />
+                <cylinderGeometry args={[0.009, 0.008, 0.072, 8]} />
                 <meshStandardMaterial color={skinColor} />
               </mesh>
-              {/* Middle / Ring / Pinky Fingers */}
               <mesh position={[0, -0.068, 0]}>
-                <cylinderGeometry args={[0.009, 0.008, 0.062, 8]} />
+                <cylinderGeometry args={[0.009, 0.008, 0.064, 8]} />
                 <meshStandardMaterial color={skinColor} />
               </mesh>
               <mesh position={[-0.02, -0.06, 0]}>
-                <cylinderGeometry args={[0.008, 0.007, 0.052, 8]} />
+                <cylinderGeometry args={[0.008, 0.007, 0.054, 8]} />
                 <meshStandardMaterial color={skinColor} />
               </mesh>
-              {/* Thumb */}
               <mesh position={[0.044, -0.02, 0.01]} rotation={[0, 0, -0.5]}>
-                <cylinderGeometry args={[0.01, 0.009, 0.045, 8]} />
+                <cylinderGeometry args={[0.01, 0.009, 0.046, 8]} />
                 <meshStandardMaterial color={skinColor} />
               </mesh>
             </group>
@@ -405,24 +447,24 @@ export function Professor3D() {
         </group>
 
         {/* Left Arm */}
-        <group ref={leftShoulderRef} position={[-0.27, 0.42, 0]}>
+        <group ref={leftShoulderRef} position={[-0.28, 0.43, 0]}>
           <mesh position={[0, -0.15, 0]} castShadow>
-            <cylinderGeometry args={[0.058, 0.05, 0.3, 12]} />
-            <meshStandardMaterial color={blazerColor} roughness={0.68} />
+            <cylinderGeometry args={[0.058, 0.05, 0.3, 14]} />
+            <meshStandardMaterial color={blazerColor} roughness={0.62} />
           </mesh>
           <group ref={leftElbowRef} position={[0, -0.3, 0]}>
             <mesh position={[0, -0.13, 0]} castShadow>
-              <cylinderGeometry args={[0.048, 0.042, 0.26, 12]} />
-              <meshStandardMaterial color={blazerColor} roughness={0.68} />
+              <cylinderGeometry args={[0.048, 0.042, 0.26, 14]} />
+              <meshStandardMaterial color={blazerColor} roughness={0.62} />
             </mesh>
             <mesh position={[0, -0.265, 0]}>
-              <cylinderGeometry args={[0.043, 0.043, 0.03, 10]} />
+              <cylinderGeometry args={[0.043, 0.043, 0.032, 12]} />
               <meshStandardMaterial color={shirtColor} />
             </mesh>
             <group position={[0, -0.32, 0]}>
               <mesh castShadow>
                 <boxGeometry args={[0.075, 0.09, 0.032]} />
-                <meshStandardMaterial color={skinColor} roughness={0.55} />
+                <meshStandardMaterial color={skinColor} roughness={0.52} />
               </mesh>
               {[-0.02, 0, 0.02].map((fx, i) => (
                 <mesh key={i} position={[fx, -0.065, 0]}>
